@@ -1,20 +1,38 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react'
+import { StatusBar } from 'expo-status-bar'
+import MenuScreen from './src/screens/MenuScreen'
+import SenderScreen from './src/screens/SenderScreen'
+import TrackerScreen from './src/screens/TrackerScreen'
 
-export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
+type Screen = 'menu' | 'sender' | 'tracker'
+
+function generateId() {
+  return Math.random().toString(36).substring(2, 8)
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  const [screen, setScreen] = useState<Screen>('menu')
+  const [trackingId] = useState(generateId)
+
+  return (
+    <>
+      <StatusBar style="light" />
+      {screen === 'menu' && (
+        <MenuScreen
+          trackingId={trackingId}
+          onSender={() => setScreen('sender')}
+          onTracker={() => setScreen('tracker')}
+        />
+      )}
+      {screen === 'sender' && (
+        <SenderScreen
+          trackingId={trackingId}
+          onBack={() => setScreen('menu')}
+        />
+      )}
+      {screen === 'tracker' && (
+        <TrackerScreen onBack={() => setScreen('menu')} />
+      )}
+    </>
+  )
+}
